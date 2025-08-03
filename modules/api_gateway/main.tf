@@ -1,6 +1,7 @@
 resource "aws_api_gateway_rest_api" "booking_api" {
   name        = "BookingAPI"
   description = "API for booking slots"
+  tags        = var.tags
 }
 
 resource "aws_api_gateway_resource" "slots" {
@@ -30,12 +31,12 @@ resource "aws_api_gateway_method" "get_slots" {
 }
 
 resource "aws_api_gateway_integration" "get_slots" {
-  rest_api_id = aws_api_gateway_rest_api.booking_api.id
-  resource_id = aws_api_gateway_resource.slots.id
-  http_method = aws_api_gateway_method.get_slots.http_method
+  rest_api_id             = aws_api_gateway_rest_api.booking_api.id
+  resource_id             = aws_api_gateway_resource.slots.id
+  http_method             = aws_api_gateway_method.get_slots.http_method
   integration_http_method = "POST"
   type                    = "AWS_PROXY"
-  uri                     = var.lambda_arns.get_slots
+  uri                     = "arn:aws:apigateway:${var.aws_region}:lambda:path/2015-03-31/functions/${var.lambda_arns.get_slots}/invocations"
 }
 # POST /booking -> createBooking
 resource "aws_api_gateway_method" "post_booking" {
@@ -46,12 +47,12 @@ resource "aws_api_gateway_method" "post_booking" {
 }
 
 resource "aws_api_gateway_integration" "post_booking" {
-  rest_api_id = aws_api_gateway_rest_api.booking_api.id
-  resource_id = aws_api_gateway_resource.booking.id
-  http_method = aws_api_gateway_method.post_booking.http_method
+  rest_api_id             = aws_api_gateway_rest_api.booking_api.id
+  resource_id             = aws_api_gateway_resource.booking.id
+  http_method             = aws_api_gateway_method.post_booking.http_method
   integration_http_method = "POST"
   type                    = "AWS_PROXY"
-  uri                     = var.lambda_arns.create_booking
+  uri                     = "arn:aws:apigateway:${var.aws_region}:lambda:path/2015-03-31/functions/${var.lambda_arns.create_booking}/invocations"
 }
 
 # GET /booking/{id} -> getBooking
@@ -66,12 +67,12 @@ resource "aws_api_gateway_method" "get_booking_by_id" {
 }
 
 resource "aws_api_gateway_integration" "get_booking_by_id" {
-  rest_api_id = aws_api_gateway_rest_api.booking_api.id
-  resource_id = aws_api_gateway_resource.booking_id.id
-  http_method = aws_api_gateway_method.get_booking_by_id.http_method
+  rest_api_id             = aws_api_gateway_rest_api.booking_api.id
+  resource_id             = aws_api_gateway_resource.booking_id.id
+  http_method             = aws_api_gateway_method.get_booking_by_id.http_method
   integration_http_method = "POST"
   type                    = "AWS_PROXY"
-  uri                     = var.lambda_arns.get_booking
+  uri                     = "arn:aws:apigateway:${var.aws_region}:lambda:path/2015-03-31/functions/${var.lambda_arns.get_booking}/invocations"
 }
 
 resource "aws_lambda_permission" "allow_api_gateway" {

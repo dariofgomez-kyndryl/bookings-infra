@@ -1,7 +1,7 @@
 # S3 Bucket for frontend
 resource "aws_s3_bucket" "frontend" {
   bucket = var.bucket_name
-
+  region = var.aws_region
   tags = {
     Name = "Frontend Hosting Bucket"
     Env  = "dev"
@@ -45,7 +45,7 @@ resource "aws_cloudfront_distribution" "frontend" {
   default_root_object = "index.html"
 
   origin {
-    domain_name = "${aws_s3_bucket.frontend.bucket_regional_domain_name}"
+    domain_name = aws_s3_bucket.frontend.bucket_regional_domain_name
     origin_id   = "s3-${aws_s3_bucket.frontend.id}"
 
     origin_access_control_id = aws_cloudfront_origin_access_control.oac.id
@@ -77,15 +77,13 @@ resource "aws_cloudfront_distribution" "frontend" {
     }
   }
 
-  tags = {
-    Name = "Frontend CDN"
-  }
+  tags = var.tags
 }
 
 # Bucket Policy to allow CloudFront to read from S3
 data "aws_iam_policy_document" "bucket_policy" {
   statement {
-    actions = ["s3:GetObject"]
+    actions   = ["s3:GetObject"]
     resources = ["${aws_s3_bucket.frontend.arn}/*"]
 
     principals {
