@@ -1,3 +1,3 @@
-# output "api_url" {
-#   value = "${aws_api_gateway_deployment.deployment.invoke_url}"
-# }
+output "api_url" {
+  value = "${aws_api_gateway_stage.booking_api_stage.invoke_url}"
+}

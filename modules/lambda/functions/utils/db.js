@@ -1,45 +1,17 @@
 import { DynamoDBClient } from "@aws-sdk/client-dynamodb";
-import {
-  DynamoDBDocumentClient,
-  QueryCommand,
-  GetCommand,
-  PutCommand,
-} from "@aws-sdk/lib-dynamodb";
+import { DynamoDBDocumentClient, ScanCommand } from "@aws-sdk/lib-dynamodb";
 
-const client = new DynamoDBClient();
-export const ddb = DynamoDBDocumentClient.from(client);
+const client = DynamoDBDocumentClient.from(new DynamoDBClient());
 
-export const getAvailableSlots = async () => {
+export async function getAvailableSlots() {
   const params = {
     TableName: "Slots",
-    KeyConditionExpression: "PK = :pk",
+    FilterExpression: "available = :available",
     ExpressionAttributeValues: {
-      ":pk": "business#main", // fijo por ahora
-    },
-    FilterExpression: "#status = :available",
-    ExpressionAttributeNames: {
-      "#status": "status",
-    },
+      ":available": true
+    }
   };
-  const data = await ddb.send(new QueryCommand(params));
-  return data.Items || [];
-};
 
-export const saveBooking = async (booking) => {
-  const params = {
-    TableName: "Bookings",
-    Item: booking,
-  };
-  await ddb.send(new PutCommand(params));
-};
-
-export const getBookingById = async (id) => {
-  const params = {
-    TableName: "Bookings",
-    Key: {
-      PK: `booking#${id}`,
-    },
-  };
-  const data = await ddb.send(new GetCommand(params));
-  return data.Item;
-};
+  const result = await client.send(new ScanCommand(params));
+  return result.Items || [];
+}
