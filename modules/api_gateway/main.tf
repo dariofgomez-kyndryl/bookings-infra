@@ -43,7 +43,7 @@ resource "aws_api_gateway_method_response" "post_booking_200" { # Usando el nomb
   }
 
   response_parameters = {
-    "method.response.header.Access-Control-Allow-Origin"  = true,
+    "method.response.header.Access-Control-Allow-Origin"  = false,
     "method.response.header.Access-Control-Allow-Methods" = true,
     "method.response.header.Access-Control-Allow-Headers" = true,
   }
@@ -91,7 +91,7 @@ resource "aws_api_gateway_method_response" "options_booking_200" { # Usando el n
   response_parameters = {
     "method.response.header.Access-Control-Allow-Headers" = false,
     "method.response.header.Access-Control-Allow-Methods" = false,
-    "method.response.header.Access-Control-Allow-Origin"  = true
+    "method.response.header.Access-Control-Allow-Origin"  = false
   }
 }
 
@@ -113,6 +113,19 @@ resource "aws_api_gateway_integration_response" "options_booking_integration_200
   }
   
   depends_on = [aws_api_gateway_integration.options_booking_integration] 
+}
+
+resource "aws_lambda_permission" "allow_api_gateway" {
+  for_each = {
+    get_slots      = var.lambda_arns.get_slots
+    create_booking = var.lambda_arns.create_booking
+    get_booking    = var.lambda_arns.get_booking
+  }
+
+  statement_id  = "AllowAPIGatewayInvoke-${each.key}"
+  action        = "lambda:InvokeFunction"
+  function_name = each.value
+  principal     = "apigateway.amazonaws.com"
 }
 
 # --- API Gateway Deployment and Stage ---
